@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SISTEMA FEDERAL - ACESSO RESTRITO</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #000000, #0a0a0a);
+            color: #00ff41;
+            font-family: 'Courier New', monospace;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .matrix-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.1;
+        }
+
+        .screen {
+            display: none;
+            padding: 20px;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .header {
+            text-align: center;
+            border: 2px solid #ff0000;
+            padding: 20px;
+            margin-bottom: 20px;
+            background: rgba(255, 0, 0, 0.1);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .terminal {
+            background: rgba(0, 20, 0, 0.8);
+            border: 2px solid #00ff41;
+            padding: 15px;
+            margin: 10px 0;
+            min-height: 200px;
+            white-space: pre-wrap;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .input-group {
+            margin: 15px 0;
+            background: rgba(0, 50, 0, 0.3);
+            padding: 10px;
+            border-left: 4px solid #00ff41;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #ffff00;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 8px;
+            background: #000;
+            border: 1px solid #00ff41;
+            color: #00ff41;
+            font-family: inherit;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #ff0000, #ff4444);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            margin: 10px 5px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px #ff0000;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 25px;
+            background: #001100;
+            border: 2px solid #00ff41;
+            margin: 10px 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff41, #88ff88);
+            width: 0%;
+            transition: width 0.5s;
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .warning {
+            background: rgba(255, 0, 0, 0.2);
+            border: 2px solid #ff0000;
+            padding: 15px;
+            margin: 10px 0;
+            text-align: center;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.3; }
+        }
+
+        .fake-data {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .data-box {
+            background: rgba(0, 40, 0, 0.5);
+            border: 1px solid #00ff41;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .glitch {
+            animation: glitch 0.3s infinite;
+        }
+
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+
+        .typing {
+            border-right: 2px solid #00ff41;
+            animation: cursor 1s infinite;
+        }
+
+        @keyframes cursor {
+            0%, 50% { border-color: #00ff41; }
+            51%, 100% { border-color: transparent; }
+        }
+
+        .scanner {
+            width: 100%;
+            height: 200px;
+            background: #000;
+            border: 2px solid #00ff41;
+            position: relative;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .scan-line {
+            width: 100%;
+            height: 2px;
+            background: #00ff41;
+            position: absolute;
+            top: 0;
+            left: 0;
+            animation: scan 3s infinite;
+            box-shadow: 0 0 10px #00ff41;
+        }
+
+        @keyframes scan {
+            0% { top: 0; }
+            100% { top: calc(100% - 2px); }
+        }
+
+        .access-denied {
+            color: #ff0000;
+            font-size: 24px;
+            text-align: center;
+            animation: shake 0.5s infinite;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .menu {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .menu-item {
+            background: linear-gradient(45deg, #001100, #003300);
+            border: 2px solid #00ff41;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .menu-item:hover {
+            background: linear-gradient(45deg, #003300, #005500);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 255, 65, 0.3);
+        }
+
+        .countdown {
+            font-size: 48px;
+            text-align: center;
+            color: #ff0000;
+            animation: pulse 1s infinite;
+        }
+
+        .fake-loading {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 3px solid #003300;
+            border-radius: 50%;
+            border-top-color: #00ff41;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <canvas class="matrix-bg" id="matrix"></canvas>
+    
+    <!-- Tela de Login -->
+    <div class="screen active" id="login-screen">
+        <div class="header">
+            <h1>🚨 SISTEMA FEDERAL BRASILEIRO 🚨</h1>
+            <h2>DEPARTAMENTO DE SEGURANÇA CIBERNÉTICA</h2>
+            <p>⚠️ ACESSO RESTRITO - APENAS PESSOAL AUTORIZADO ⚠️</p>
+        </div>
+        
+        <div class="terminal" id="login-terminal">Inicializando sistema de autenticação...
+Digite suas credenciais para continuar:
+        </div>
+        
+        <div class="input-group">
+            <label>👤 USUÁRIO (CPF):</label>
+            <input type="text" id="username" placeholder="000.000.000-00">
+        </div>
+        
+        <div class="input-group">
+            <label>🔐 SENHA DE ACESSO:</label>
+            <input type="password" id="password" placeholder="Senha ultra secreta">
+        </div>
+        
+        <button class="btn" onclick="attemptLogin()">🚀 INICIAR INVASÃO</button>
+        <button class="btn" onclick="showScanner()">📡 SCANNER BIOMÉTRICO</button>
+    </div>
+
+    <!-- Tela Scanner -->
+    <div class="screen" id="scanner-screen">
+        <div class="header">
+            <h1>🔍 SCANNER BIOMÉTRICO ATIVO 🔍</h1>
+        </div>
+        
+        <div class="scanner">
+            <div class="scan-line"></div>
+        </div>
+        
+        <div class="terminal" id="scanner-terminal">
+ESCANEANDO IMPRESSÃO DIGITAL...
+ANALISANDO PADRÕES ÚNICOS...
+COMPARANDO COM BANCO DE DADOS...
+        </div>
+        
+        <div class="fake-loading">
+            <div class="loading-spinner"></div>
+            <span>Processando dados biométricos...</span>
+        </div>
+        
+        <button class="btn" onclick="completeScan()">✅ APROVAR SCAN</button>
+        <button class="btn" onclick="showLogin()">⬅️ VOLTAR</button>
+    </div>
+
+    <!-- Menu Principal -->
+    <div class="screen" id="main-menu">
+        <div class="header">
+            <h1>🎯 SISTEMA OPERACIONAL DE CONTROLE 🎯</h1>
+            <p>Bem-vindo, Agente Infiltrado</p>
+        </div>
+        
+        <div class="menu">
+            <div class="menu-item" onclick="showHacking()">
+                <h3>🔓 SIMULADOR DE HACK</h3>
+                <p>Invadir sistemas imaginários</p>
+            </div>
+            <div class="menu-item" onclick="showDatabase()">
+                <h3>💾 BANCO DE DADOS INTERNO</h3>
+                <p>Acessar informações sigilosas</p>
+            </div>
+            <div class="menu-item" onclick="showProgress()">
+                <h3>📊 OPERAÇÕES ATIVAS</h3>
+                <p>Monitorar infiltrações em tempo real</p>
+            </div>
+            <div class="menu-item" onclick="showCountdown()">
+                <h3>⏰ PROTOCOLO DE EMERGÊNCIA</h3>
+                <p>Sequência de autodestruição</p>
+            </div>
+            <div class="menu-item" onclick="showGlitch()">
+                <h3>⚡ DIAGNÓSTICO DO SISTEMA</h3>
+                <p>Verificar integridade da rede</p>
+            </div>
+            <div class="menu-item" onclick="showFinalReveal()">
+                <h3>🎯 MISSÃO ESPECIAL</h3>
+                <p>Operação ultra secreta</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela de Hacking -->
+    <div class="screen" id="hacking-screen">
+        <div class="header glitch">
+            <h1>💀 MODO HACKER ATIVADO 💀</h1>
+        </div>
+        
+        <div class="terminal" id="hack-terminal">
+[INICIANDO SEQUÊNCIA DE INVASÃO]
+Conectando ao servidor alvo...
+Bypassing firewall de brincadeira...
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="hack-progress"></div>
+        </div>
+        
+        <button class="btn" onclick="startHacking()">🚀 INICIAR HACK</button>
+        <button class="btn" onclick="showMainMenu()">🏠 MENU</button>
+    </div>
+
+    <!-- Tela Database -->
+    <div class="screen" id="database-screen">
+        <div class="header">
+            <h1>🗃️ BANCO DE DADOS ULTRA SECRETO 🗃️</h1>
+        </div>
+        
+        <div class="fake-data" id="fake-data-container">
+            <!-- Dados serão gerados dinamicamente -->
+        </div>
+        
+        <button class="btn" onclick="generateFakeData()">🔍 CONSULTAR REGISTROS</button>
+        <button class="btn" onclick="showMainMenu()">🏠 MENU</button>
+    </div>
+
+    <!-- Tela Progress -->
+    <div class="screen" id="progress-screen">
+        <div class="header">
+            <h1>📈 OPERAÇÕES EM ANDAMENTO 📈</h1>
+        </div>
+        
+        <div class="terminal" id="progress-terminal">
+Monitorando atividades simultâneas...
+        </div>
+        
+        <div id="multiple-progress">
+            <!-- Barras de progresso múltiplas serão adicionadas aqui -->
+        </div>
+        
+        <button class="btn" onclick="startMultipleOperations()">▶️ INICIAR OPERAÇÕES</button>
+        <button class="btn" onclick="showMainMenu()">🏠 MENU</button>
+    </div>
+
+    <!-- Tela Countdown -->
+    <div class="screen" id="countdown-screen">
+        <div class="header">
+            <h1>⏰ SEQUÊNCIA DE AUTODESTRUIÇÃO ⏰</h1>
+        </div>
+        
+        <div class="warning">
+            🚨 ATENÇÃO: SISTEMA COMPROMETIDO 🚨<br>
+            INICIANDO PROTOCOLOS DE EMERGÊNCIA
+        </div>
+        
+        <div class="countdown" id="countdown-timer">10</div>
+        
+        <div class="terminal" id="countdown-terminal">
+PREPARANDO ELIMINAÇÃO DE EVIDÊNCIAS...
+LIMPANDO RASTROS DIGITAIS...
+        </div>
+        
+        <button class="btn" onclick="startCountdown()">💣 INICIAR CONTAGEM</button>
+        <button class="btn" onclick="stopCountdown()">🛑 CANCELAR</button>
+        <button class="btn" onclick="showMainMenu()">🏠 MENU</button>
+    </div>
+
+    <!-- Tela Glitch -->
+    <div class="screen" id="glitch-screen">
+        <div class="header glitch">
+            <h1>⚡ ERRO CRÍTICO DO SISTEMA ⚡</h1>
+        </div>
+        
+        <div class="access-denied" id="glitch-text">
+            ACESSO NEGADO! ACESSO NEGADO! ACESSO NEGADO!
+        </div>
+        
+        <div class="terminal glitch" id="glitch-terminal">
+ERRO 404: REALIDADE NÃO ENCONTRADA
+FALHA NA MATRIX DETECTADA
+REINICIANDO SIMULAÇÃO...
+        </div>
+        
+        <button class="btn glitch" onclick="intensifyGlitch()">⚡ INTENSIFICAR</button>
+        <button class="btn" onclick="showMainMenu()">🏠 MENU</button>
+    </div>
+
+    <!-- Tela Final -->
+    <div class="screen" id="final-screen">
+        <div style="text-align: center; padding: 50px; color: #ffff00;">
+            <h1 style="font-size: 48px; margin-bottom: 30px;">🎉 PEGADINHA! 🎉</h1>
+            <h2 style="color: #00ff41; margin-bottom: 20px;">Você caiu na brincadeira!</h2>
+            <p style="font-size: 20px; line-height: 1.6;">
+                Nada disso era real! 😄<br>
+                Apenas um site de pegadinha para te divertir!<br><br>
+                <span style="color: #ff6b6b;">❤️ Feito com carinho para a zoeira ❤️</span>
+            </p>
+            
+            <div style="margin-top: 40px;">
+                <button class="btn" onclick="showMainMenu()" style="font-size: 18px; padding: 15px 30px;">
+                    🔄 BRINCAR MAIS
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Matrix Background Effect
+        const canvas = document.getElementById('matrix');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const matrix = "ABCDEFGHIJKLMNOPQRSTUVWXYZ123456789@#$%^&*()*&^%+-/~{[|`]}";
+        const matrixArray = matrix.split("");
+
+        const fontSize = 10;
+        const columns = canvas.width / fontSize;
+        const drops = [];
+
+        for(let x = 0; x < columns; x++) {
+            drops[x] = 1;
+        }
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.04)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#00ff41';
+            ctx.font = fontSize + 'px monospace';
+
+            for(let i = 0; i < drops.length; i++) {
+                const text = matrixArray[Math.floor(Math.random() * matrixArray.length)];
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                if(drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+
+        setInterval(drawMatrix, 35);
+
+        // Global variables
+        let countdownInterval;
+        let glitchInterval;
+
+        // Screen navigation functions
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function showLogin() { showScreen('login-screen'); }
+        function showScanner() { showScreen('scanner-screen'); }
+        function showMainMenu() { showScreen('main-menu'); }
+        function showHacking() { showScreen('hacking-screen'); }
+        function showDatabase() { showScreen('database-screen'); }
+        function showProgress() { showScreen('progress-screen'); }
+        function showCountdown() { showScreen('countdown-screen'); }
+        function showGlitch() { showScreen('glitch-screen'); }
+        function showFinalReveal() { showScreen('final-screen'); }
+
+        // Login function
+        function attemptLogin() {
+            const terminal = document.getElementById('login-terminal');
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            if (!username || !password) {
+                terminal.textContent += '\n❌ ERRO: Preencha todos os campos!';
+                return;
+            }
+
+            terminal.textContent = 'Verificando credenciais...\n';
+            
+            const messages = [
+                '🔍 Consultando base de dados...',
+                '🔒 Validando certificados digitais...',
+                '🌐 Estabelecendo conexão segura...',
+                '✅ Credenciais aceitas!',
+                '🚀 Redirecionando para painel de controle...'
+            ];
+
+            let i = 0;
+            const interval = setInterval(() => {
+                if (i < messages.length) {
+                    terminal.textContent += '\n' + messages[i];
+                    i++;
+                } else {
+                    clearInterval(interval);
+                    setTimeout(() => showMainMenu(), 1000);
+                }
+            }, 800);
+        }
+
+        // Scanner function
+        function completeScan() {
+            const terminal = document.getElementById('scanner-terminal');
+            terminal.textContent = 'SCAN COMPLETO!\n✅ IDENTIDADE VERIFICADA\n🔓 ACESSO LIBERADO';
+            setTimeout(() => showMainMenu(), 2000);
+        }
+
+        // Hacking simulation
+        function startHacking() {
+            const terminal = document.getElementById('hack-terminal');
+            const progressBar = document.getElementById('hack-progress');
+            
+            const hackingSteps = [
+                '[FASE 1] Mapeando arquitetura de rede...',
+                '[FASE 2] Quebrando algoritmos de criptografia...',
+                '[FASE 3] Bypassando sistemas de firewall...',
+                '[FASE 4] Injetando payload de exploração...',
+                '[FASE 5] Extraindo dados confidenciais...',
+                '[SUCESSO] Infiltração completada com êxito!'
+            ];
+
+            let step = 0;
+            let progress = 0;
+
+            const interval = setInterval(() => {
+                if (step < hackingSteps.length) {
+                    terminal.textContent += '\n' + hackingSteps[step];
+                    progress += 16.67;
+                    progressBar.style.width = progress + '%';
+                    step++;
+                } else {
+                    clearInterval(interval);
+                    terminal.textContent += '\n\n🎯 OPERAÇÃO COMPLETADA! 🎯';
+                }
+            }, 1000);
+        }
+
+        // Generate fake data
+        function generateFakeData() {
+            const container = document.getElementById('fake-data-container');
+            const fakeNames = ['João Silva', 'Maria Santos', 'Pedro Oliveira', 'Ana Costa'];
+            const fakeCPFs = ['123.456.789-00', '987.654.321-11', '555.444.333-22', '777.888.999-33'];
+            const fakeValues = ['R$ 1.234,56', 'R$ 9.876,54', 'R$ 5.555,00', 'R$ 2.222,33'];
+
+            container.innerHTML = '';
+
+            for (let i = 0; i < 6; i++) {
+                const name = fakeNames[Math.floor(Math.random() * fakeNames.length)];
+                const cpf = fakeCPFs[Math.floor(Math.random() * fakeCPFs.length)];
+                const value = fakeValues[Math.floor(Math.random() * fakeValues.length)];
+
+                const dataBox = document.createElement('div');
+                dataBox.className = 'data-box';
+                dataBox.innerHTML = `
+                    <h4>👤 ${name}</h4>
+                    <p>📄 CPF: ${cpf}</p>
+                    <p>💰 Valor: ${value}</p>
+                    <p>🔐 Status: ATIVO</p>
+                `;
+                container.appendChild(dataBox);
+            }
+        }
+
+        // Multiple progress operations
+        function startMultipleOperations() {
+            const container = document.getElementById('multiple-progress');
+            const terminal = document.getElementById('progress-terminal');
+            
+            const operations = [
+                'Acessando servidores da NASA',
+                'Infiltrando sistemas do Pentagon',
+                'Decodificando transmissões criptografadas',
+                'Extraindo dados bancários',
+                'Transferindo arquivos confidenciais'
+            ];
+
+            container.innerHTML = '';
+            terminal.textContent = 'Iniciando operações simultâneas...\n';
+
+            operations.forEach((op, index) => {
+                const opDiv = document.createElement('div');
+                opDiv.innerHTML = `
+                    <p style="margin: 10px 0; color: #ffff00;">${op}</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-${index}"></div>
+                    </div>
+                `;
+                container.appendChild(opDiv);
+
+                // Animate each progress bar
+                let progress = 0;
+                const interval = setInterval(() => {
+                    progress += Math.random() * 15;
+                    if (progress >= 100) {
+                        progress = 100;
+                        clearInterval(interval);
+                        terminal.textContent += `✅ ${op} - COMPLETO\n`;
+                    }
+                    document.getElementById(`progress-${index}`).style.width = progress + '%';
+                }, 200);
+            });
+        }
+
+        // Countdown timer
+        function startCountdown() {
+            let count = 10;
+            const timer = document.getElementById('countdown-timer');
+            const terminal = document.getElementById('countdown-terminal');
+            
+            countdownInterval = setInterval(() => {
+                count--;
+                timer.textContent = count;
+                
+                if (count <= 0) {
+                    clearInterval(countdownInterval);
+                    timer.textContent = '💥';
+                    timer.style.fontSize = '72px';
+                    terminal.textContent = '💥 SISTEMA COMPROMETIDO! 💥\nSequência de limpeza executada!\n⚠️ Todos os rastros foram eliminados! ⚠️';
+                    
+                    setTimeout(() => {
+                        timer.style.fontSize = '48px';
+                        timer.textContent = '✅';
+                    }, 2000);
+                }
+            }, 1000);
+        }
+
+        function stopCountdown() {
+            if (countdownInterval) {
+                clearInterval(countdownInterval);
+                document.getElementById('countdown-timer').textContent = '⏸️';
+                document.getElementById('countdown-terminal').textContent += '\n⏹️ OPERAÇÃO CANCELADA\n✅ Protocolos de segurança restaurados!';
+            }
+        }
+
+        // Glitch effect
+        function intensifyGlitch() {
+            const glitchElements = document.querySelectorAll('#glitch-screen .glitch');
+            const glitchText = document.getElementById('glitch-text');
+            
+            glitchInterval = setInterval(() => {
+                glitchElements.forEach(el => {
+                    el.style.transform = `translate(${Math.random() * 10 - 5}px, ${Math.random() * 10 - 5}px)`;
+                    el.style.filter = `hue-rotate(${Math.random() * 360}deg)`;
+                });
+                
+                const glitchMessages = [
+                    'ERRO CRÍTICO!',
+                    'SISTEMA COMPROMETIDO!',
+                    'FALHA DE SEGURANÇA!',
+                    'INVASÃO DETECTADA!',
+                    'ACESSO NEGADO!'
+                ];
+                
+                glitchText.textContent = glitchMessages[Math.floor(Math.random() * glitchMessages.length)];
+            }, 100);
+            
+            setTimeout(() => {
+                clearInterval(glitchInterval);
+                glitchElements.forEach(el => {
+                    el.style.transform = 'translate(0, 0)';
+                    el.style.filter = 'none';
+                });
+                glitchText.textContent = '🔐 SISTEMA RESTAURADO 🔐';
+            }, 5000);
+        }
+
+        // Auto-start login terminal animation
+        window.addEventListener('load', () => {
+            const loginTerminal = document.getElementById('login-terminal');
+            const welcomeMessages = [
+                'Inicializando sistema de autenticação...',
+                '🔐 Conectando aos servidores federais...',
+                '🛡️ Carregando protocolos de segurança...',
+                '⚡ Sistema pronto para uso!',
+                '',
+                'Digite suas credenciais para continuar:'
+            ];
+            
+            let i = 0;
+            loginTerminal.textContent = '';
+            
+            const interval = setInterval(() => {
+                if (i < welcomeMessages.length) {
+                    loginTerminal.textContent += (i > 0 ? '\n' : '') + welcomeMessages[i];
+                    i++;
+                } else {
+                    clearInterval(interval);
+                }
+            }, 600);
+        });
+
+        // Responsive canvas
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
